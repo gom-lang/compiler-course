@@ -13,6 +13,11 @@ export default defineConfig({
 	redirects: {
 		'/': '/welcome/start',
 	},
+	image: {
+		service: {
+			entrypoint: 'astro/assets/services/noop'
+		}
+	},
 	markdown: {
 		shikiConfig: {
 			langs: [
@@ -66,7 +71,7 @@ export default defineConfig({
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 
-gtag('config', 'G-QMC0BNP18V');`,
+if(window.location.hostname !== 'localhost') gtag('config', 'G-QMC0BNP18V');`,
 				attrs: {
 					type: 'text/partytown'
 				}
@@ -102,7 +107,8 @@ gtag('config', 'G-QMC0BNP18V');`,
 					{ label: '⏳ Parsing Continued - Expressions', slug: 'parsing-semantics/parsing-3' },
 					{ label: 'Walking the AST with Visitors', slug: 'parsing-semantics/walking-the-ast' },
 					{ label: 'Adding a Type System', slug: 'parsing-semantics/type-system' },
-					{ label: '⏳ Semantic Analysis', slug: 'parsing-semantics/semantic-analysis' },
+					{ label: 'Scoping & Symbol Table', slug: 'parsing-semantics/scoping-symbol-table' },
+					{ label: 'Semantic Analysis', slug: 'parsing-semantics/semantic-analysis' },
 				]
 			},
 			{

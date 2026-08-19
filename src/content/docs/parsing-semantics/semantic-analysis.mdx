@@ -1,7 +1,26 @@
 ---
 title: Semantic Analysis
+sidebar:
+  badge:
+    text: New ✨
 ---
 
-import ComingSoon from "./../../../components/ComingSoon.astro";
+import { Aside } from "@astrojs/starlight/components";
 
-<ComingSoon />
+The next step is to understand what the program is trying to achieve and verify some semantic properties according to Gom's rules.
+
+<Aside title={"Syntactic vs Semantic"}>
+  The word [_semantic_](https://en.wikipedia.org/wiki/Semantics) denotes the
+  _meaning of language_ in linguistics. Syntax gives us the structure, semantics
+  give us the meaning.
+</Aside>
+
+We'll combine the feature set of things we built in the last chapters - visitors, a symbol table and a type system - and put them to work together to analyse the meaning of the program.
+
+**Goals of this stage of the compiler:**
+
+1. Construct scopes and populate the symbol table with type and identifier information
+2. Infer types of variables whose types are not explicit, a.k.a. type resolution
+3. Type checking
+
+## Analysis = Walking the AST
