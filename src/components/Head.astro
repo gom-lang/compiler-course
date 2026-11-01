@@ -1,0 +1,31 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro";
+
+const { entry, lastUpdated } = Astro.locals.starlightRoute;
+const cover = entry.data.cover;
+const url = cover ? new URL(cover.src, Astro.site).href : undefined;
+const mime = cover?.format === "png" ? "image/png" : "image/jpeg";
+---
+
+<Default {...Astro.props}><slot /></Default>
+{
+  cover && url && (
+    <>
+      <meta property="og:image" content={url} />
+      <meta property="og:image:type" content={mime} />
+      <meta property="og:image:width" content={String(cover.width)} />
+      <meta property="og:image:height" content={String(cover.height)} />
+      <meta property="og:image:alt" content={entry.data.title} />
+      <meta name="twitter:image" content={url} />
+      <meta name="twitter:image:alt" content={entry.data.title} />
+    </>
+  )
+}
+{
+  lastUpdated && (
+    <meta
+      property="article:modified_time"
+      content={lastUpdated.toISOString()}
+    />
+  )
+}

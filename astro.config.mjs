@@ -34,6 +34,9 @@ export default defineConfig({
 			replacesTitle: true,
 		},
 		lastUpdated: true,
+		components: {
+			Head: './src/components/Head.astro',
+		},
 		social: [
 			{
 				icon: "github",
@@ -57,6 +60,10 @@ export default defineConfig({
 			}
 		],
 		head: [
+			{ tag: 'meta', attrs: { name: 'author', content: 'Mohit Karekar' } },
+			{ tag: 'meta', attrs: { property: 'article:author', content: 'https://mohitkarekar.com' } },
+			{ tag: 'meta', attrs: { name: 'twitter:site', content: '@mohitkarekar' } },
+			{ tag: 'meta', attrs: { name: 'twitter:creator', content: '@mohitkarekar' } },
 			{
 				tag: 'script',
 				attrs: {
@@ -134,10 +141,20 @@ if(window.location.hostname !== 'localhost') gtag('config', 'G-QMC0BNP18V');`,
 		],
 		customCss: [
 			'./src/styles/custom.css',
+			// IBM Plex Sans fonts
 			'@fontsource/ibm-plex-sans/400.css',
+			'@fontsource/ibm-plex-sans/400-italic.css',
 			'@fontsource/ibm-plex-sans/600.css',
+			'@fontsource/ibm-plex-sans/600-italic.css',
+			'@fontsource/ibm-plex-sans/700.css',
+			'@fontsource/ibm-plex-sans/700-italic.css',
+			// IBM Plex Mono fonts
 			'@fontsource/ibm-plex-mono/400.css',
+			'@fontsource/ibm-plex-mono/400-italic.css',
 			'@fontsource/ibm-plex-mono/600.css',
+			'@fontsource/ibm-plex-mono/600-italic.css',
+			'@fontsource/ibm-plex-mono/700.css',
+			'@fontsource/ibm-plex-mono/700-italic.css',
 		],
 		plugins: [
 			starlightGiscus({

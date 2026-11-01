@@ -2,6 +2,51 @@
 title: Introduction to LLVM
 ---
 
-import ComingSoon from "./../../../components/ComingSoon.astro";
+import { Aside } from "@astrojs/starlight/components";
 
-<ComingSoon />
+I am going to attempt to introduce LLVM in an easy way, and it's going to be a test for myself too.
+
+## The problem
+
+Compilers translate source code in your language to a format understood by the machine the code is supposed to run on. This _machine_ is usually a processor (CPU is one of them), and there are multiple vendors that build these - Intel, AMD, Apple Silicon, smaller embedded devices (ESP32), etc. For your language to run on a set of processors, your compiler would have to _target_ the instruction set architectures (ISA) for all of these processors, meaning you would have to write software for all bespoke targets you would want to cover.
+
+This was a huge problem in the industry as device vendor space grew rapidly and software builders had to catch up to keep their software working on platforms their users were on. LLVM was developed by Chris Lattner as his masters project to solve this problem. LLVM's proposal was:
+
+> _What if there's an intermediate representation (IR) that is more absract and covers most of the functionality of ISAs? Compiler frontends could then just target this IR and LLVM would reuse tooling to build **backends** to target multiple platforms._
+
+This is a classic software problem where an abstraction is introduced to reduce the amount of work needed. LLVM offers the following:
+
+- an intermediate representation syntax
+- tooling to produce this IR from your compiler frontends
+- tooling to perform optimisation passes over the generated IR
+- backends to generate target ISA-specific machine code
+- in addition to this, tools like `clang`, `lldb`, `llc`
+
+## The LLVM intermediate representation
+
+<Aside>
+This is not a complete introduction to LLVM IR and only focuses on parts that we need for Gom. Here are some very good resources to know more:
+
+- [A Gentle Introduction to LLVM IR](https://mcyoung.xyz/2023/08/01/llvm-ir/)
+- [LLVM Language Reference Manual](https://llvm.org/docs/LangRef.html)
+- [Kaleidoscope: Code generation to LLVM IR](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl03.html)
+
+</Aside>
+
+As compiler developers, we should be aware of what the LLVM IR allows us to do. Before that, let's quickly build a mental model: LLVM IR is **_register-based language_**, i.e. it uses _registers_ to perform operations in the program. It assumes an _infinite_ number of registers and uses the _static-single assignment form_ - we'll look at what these mean soon.
+
+```llvm
+%2 = add i32 %0, 1    ; adds 1 to register %0 and sets to register %2
+```
+
+Registers are denoted by a `%` followed by a name (either a number or text). Operations are written in the `<operation> <type> <inputs>` form, and there are bunch of them. A few important concepts we should know:
+
+### Structure of the program
+
+In LLVM IR, each program has a _module_, a set of _functions_, a set of _basic blocks_ and a set of _instructions_. Our Gom compiler will generate this code for a given source code.
+
+- Module: A package/module, similar to other languages which holds a set of functions and other entities and may export them to use in other modules.
+- Function: A regular function which groups a set of instructions and logic. Has a name, a return type and a set of typed input arguments.
+  {/* - Basic blocks: These form the fundamental */}
+
+// **_this page is a work-in-progress_**
