@@ -1,54 +1,32 @@
-# Starlight Starter Kit: Basics
+# Writing a Compiler in TypeScript
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+![cover](./src/content/docs/welcome/images/cover.jpg)
 
-```
-npm create astro@latest -- --template starlight
-```
+> _“What I cannot build. I do not understand.”_ ― Richard Feynman
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/starlight/tree/main/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/starlight/tree/main/examples/basics)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/withastro/starlight&create_from_path=examples/basics)
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwithastro%2Fstarlight%2Ftree%2Fmain%2Fexamples%2Fbasics&project-name=my-starlight-docs&repository-name=my-starlight-docs)
+[**Read the full course →**](https://compiler-in-typescript.mohitkarekar.com/welcome/start/)
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Have you ever wanted to build your own programming language? This guide helps you understand how compilers work and implement one yourself from scratch in a familiar language - TypeScript.
 
-## 🚀 Project Structure
+I wrote this series while working on my own toy language - Gom, and through the course we gradually build a compiler for Gom one piece at a time. We cover the full breadth of what is known as a _compiler frontend_ and then use LLVM to generate executable machine code. The following topics are covered:
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+1. Lexical analysis (reading the source code)
+2. Parsing (building an abstract syntax tree)
+3. Semantic analysis (interpreting the meaning of the code and type checking)
+4. Code generation to LLVM intermediate representation (producing low-level code for execution)
 
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   ├── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
-```
+This content is 100% human-written by me and I hope you find it helpful and enjoy working with it! It is built on the shoulders of giants like [Crafting Interpreters](https://craftinginterpreters.com/) and the extensive LLVM documentation.
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
-
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
-
-Static assets, like favicons, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+<script
+  type="text/javascript"
+  src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js"
+  data-name="bmc-button"
+  data-slug="mohitk"
+  data-color="#74A217"
+  data-emoji="🫖"
+  data-font="Cookie"
+  data-text="Buy me a tea"
+  data-outline-color="#000000"
+  data-font-color="#FFFFFF"
+  data-coffee-color="#ffffff"
+></script>
