@@ -17,16 +17,6 @@ I wrote this series while working on my own toy language - Gom, and through the 
 
 This content is 100% human-written by me and I hope you find it helpful and enjoy working with it! It is built on the shoulders of giants like [Crafting Interpreters](https://craftinginterpreters.com/) and the extensive LLVM documentation.
 
-<script
-  type="text/javascript"
-  src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js"
-  data-name="bmc-button"
-  data-slug="mohitk"
-  data-color="#74A217"
-  data-emoji="🫖"
-  data-font="Cookie"
-  data-text="Buy me a tea"
-  data-outline-color="#000000"
-  data-font-color="#FFFFFF"
-  data-coffee-color="#ffffff"
-></script>
+---
+
+[Buy me a tea 🫖](https://www.buymeacoffee.com/mohitk)
