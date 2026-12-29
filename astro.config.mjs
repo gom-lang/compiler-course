@@ -121,7 +121,7 @@ if(window.location.hostname !== 'localhost') gtag('config', 'G-QMC0BNP18V');`,
 			{
 				label: 'Code Generation',
 				items: [
-					{ label: '⏳ Introduction to LLVM', slug: 'codegen/intro-to-llvm' },
+					{ label: 'Introduction to LLVM', slug: 'codegen/intro-to-llvm' },
 					{ label: '⏳ Generating LLVM IR', slug: 'codegen/generating-llvm-ir' },
 				]
 			},

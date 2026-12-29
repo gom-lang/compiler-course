@@ -1,10 +1,20 @@
 ---
 title: Introduction to LLVM
+cover: ./images/cover.png
+sidebar:
+  badge:
+    text: New ✨
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 import { Image } from "astro:assets";
+import cover from "./images/cover.png";
 import cpuBasics from "./images/cpu.png";
+
+<Image src={cover} alt="cover" />
+<p style="text-align:right;margin: 0">
+  <em>The Furious Dragon (1914), Helen Hyde (American, 1868 – 1919)</em>
+</p>
 
 I am going to attempt to introduce LLVM in an easy way, and it's going to be a test for myself too.
 
@@ -14,7 +24,7 @@ Compilers translate source code in your language to a format understood by the m
 
 This was a huge problem in the industry as device vendor space grew rapidly and software builders had to catch up to keep their software working on platforms their users were on. LLVM was developed by Chris Lattner as his masters project to solve this problem. LLVM's proposal was:
 
-> _What if there's an intermediate representation (IR) that is more absract and covers most of the functionality of ISAs? Compiler frontends could then just target this IR and LLVM would reuse tooling to build **backends** to target multiple platforms._
+> _What if there's an intermediate representation (IR) that is more abstract and covers most of the functionality of ISAs? Compiler frontends could then just target this IR and LLVM would reuse tooling to build **backends** to target multiple platforms._
 
 This is a classic software problem where an abstraction is introduced to reduce the amount of work needed. LLVM offers the following:
 
@@ -34,6 +44,19 @@ This is not a complete introduction to LLVM IR and only focuses on parts that we
 - [Kaleidoscope: Code generation to LLVM IR](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl03.html)
 
 </Aside>
+
+```llvm title=example.ll
+; From https://llvm.org/docs/LangRef.html#high-level-structure
+
+@.str = private unnamed_addr constant [13 x i8] c"hello world\0A\00"
+
+declare i32 @puts(ptr captures(none)) nounwind
+
+define i32 @main() {
+  call i32 @puts(ptr @.str)
+  ret i32 0
+}
+```
 
 As compiler developers, we should be aware of what the LLVM IR allows us to do. Before that, let's quickly build a mental model: LLVM IR is **_register-based language_**, i.e. it uses _registers_ to perform operations in the program. It assumes an _infinite_ number of registers and uses the _static-single assignment form_ - we'll look at what these mean soon.
 
@@ -115,4 +138,151 @@ store i32 0, i32* %b
 store i32 0, i32* %b
 ```
 
-### Common instructions cheatsheet
+### Control-flow logic
+
+Now that we know how data works in the IR, let's look at how control-flow can be implemented. In high-level languages like Gom, there are various places where control moves from one place to another in a non-linear fashion. Typically, programs are executed line-by-line in the source code, but statements like function calls, `if` and `for` can change this behavior where control _jumps_ to a line in the source code which is not necessarily the next one in order.
+
+While generating LLVM IR code, we need to map various high-level abstractions to these primitives: basic blocks and terminators. LLVM's basic blocks have a label that can be used to tell an instruction where to _jump_. Let's look at a few important instructions:
+
+- `icmp`: Compares two integer values based on an operator (`=`, `<`, `>`, `>=`, etc.) and returns 0 or 1
+- `br`: Branches flow to a target location, optionally based on a condition
+- `call`: Calls a function with arguments, flow enters the function body
+- `ret`: Return from the block to the calling position
+
+You can use `icmp` and `br` to design a conditional jump:
+
+```llvm title=branching.ll
+; From https://llvm.org/docs/LangRef.html#br-instruction
+Test
+  %cond = icmp eq i32 %a, %b                      ; let cond = a == b;
+  br i1 %cond, label %IfEqual, label %IfUnequal   ; if cond { return 1; } else { return 0; }
+IfEqual:
+  ret i32 1
+IfUnequal:
+  ret i32 0
+```
+
+Similarly, you can think of loops in terms of `icmp` and `br`. Can you trace back the Gom code for this LLVM IR?
+
+```llvm title=for_loop.ll
+entry:
+  %i = alloca i32
+  store i32 0, i32* %i
+  br label %loop
+
+loop:                                             ; preds = %loopupdate, %entry
+  %i.load = load i32, i32* %i
+  %lttmp = icmp slt i32 %i.load, 10
+  br i1 %lttmp, label %loopbody, label %afterloop
+
+loopbody:                                         ; preds = %loop
+  %i.load1 = load i32, i32* %i
+  %calltmp1 = call i32 (i8*, ...) @printf(i8* getelementptr inbounds ([3 x i8], [3 x i8]* @fmt.int, i32 0, i32 0), i32 %i.load1)
+  br label %loopupdate
+
+loopupdate:                                       ; preds = %loopbody
+  %i.load2 = load i32, i32* %i
+  %addtmp = add i32 %i.load2, 1
+  store i32 %addtmp, i32* %i
+  br label %loop
+
+afterloop:                                        ; preds = %loop
+  ; further statements ...
+```
+
+#### Function calling
+
+As in any language, LLVM IR has functions that group statements and accept arguments. We will map our functions in Gom to their LLVM IR counterparts.
+
+```gom title=square.gom
+function square(x: int): int {
+  return x * x;
+}
+
+function main() {
+  square(4);
+}
+```
+
+```llvm title=square.ll
+define i32 @square(i32 %a) {
+entry:
+  %multmp = mul i32 %a, %a
+  ret i32 %multmp
+}
+
+define i32 @main() {
+entry:
+  %call = call i32 @square(i32 4)
+  ret i32 1
+}
+```
+
+You define functions using `define <return-type> @<name>(<arg-type> <arg>, ...) { <body> }` and call them using `call <return-type> @<name>(<param-type> <param>, ...)`.
+
+`ret` has the typical function return behaviour.
+
+Let's briefly look at an example where we want to pass the function argument by reference - this is useful when you want to pass stack-allocated variables as reference in your language. Let's consider passing a `struct` instance in Gom which is passed by reference to a function.
+
+```gom title=function2.gom
+function display_point(p: Point): void {
+  io.log("Point: (", p.x, ", ", p.y, ")");
+}
+```
+
+In LLVM IR, we'd now use a pointer to pass the struct reference to the `display_point` function. I'll exclude the details of how the struct is created in the IR and only focus on the `call` and initial statements in the function body.
+
+```llvm
+define void @display_point(%Point* %p)
+entry:
+  %p.load = load %Point, %Point* %p
+  ; ... use %p.load to call @printf
+
+; In @main
+  %call = call void @display_point(%Point* %p1)
+```
+
+<Aside>
+  **_Magic function `io.log()`_:** You have been seeing this function call throughout the course. To make our program say _hello world_, we'll
+  have to somehow make `io.log()` print its arguments to console. Thanks to LLVM, some C
+  library functions are available by default in the IR. `printf` is one of them
+  and simply declaring the function in the IR code makes it usable.
+
+```llvm
+; declare a function signature
+declare i32 @printf(i8*, ...)
+; then call:
+call i32 (i8*, ...) @printf(...)
+```
+
+_"llvm treats calls to some functions with names and arguments that match the standard C99 library as being the C99 library functions"_ - from [LLVM Reference](https://llvm.org/docs/LangRef.html#id351).
+
+</Aside>
+
+## Mapping Gom types to LLVM IR types
+
+The [LLVM type system](https://llvm.org/docs/LangRef.html#type-system) has fundamental types that allow representing data. Our first step for code generation would be to map the way we structure and categorise data in Gom to that in LLVM. Here is a summary of how we would pick the correct LLVM IR type for each Gom type:
+
+**_Primitive types:_**
+| Gom | LLVM IR |
+| ------- | ------- |
+| `int` | `i32` |
+| `float` | `float` |
+| `bool` | `i1` |
+| `str` | `i8*` |
+| `void` | `void` |
+
+**_Composite types:_**
+
+These are achieved by modeling each type using LLVM's [`StructType`](https://llvm.org/docs/LangRef.html#t-struct).
+
+| Gom            | LLVM IR                                                |
+| -------------- | ------------------------------------------------------ |
+| Struct & tuple | `%Name = type { <field types> }`                       |
+| List of `T`    | `%Name = type { T*, i32, i32 }` (data, size, capacity) |
+
+_Notice how a `List` is simply a `struct` with a field that points to the first element in the list and a field each for current list size and capacity._
+
+## Next steps
+
+With all the information we have on LLVM and its IR, we will proceed to implement the code generator component of our compiler - _the last stage_ of the journey!
