@@ -3,6 +3,8 @@ title: Introduction to LLVM
 ---
 
 import { Aside } from "@astrojs/starlight/components";
+import { Image } from "astro:assets";
+import cpuBasics from "./images/cpu.png";
 
 I am going to attempt to introduce LLVM in an easy way, and it's going to be a test for myself too.
 
@@ -47,6 +49,70 @@ In LLVM IR, each program has a _module_, a set of _functions_, a set of _basic b
 
 - Module: A package/module, similar to other languages which holds a set of functions and other entities and may export them to use in other modules.
 - Function: A regular function which groups a set of instructions and logic. Has a name, a return type and a set of typed input arguments.
-  {/* - Basic blocks: These form the fundamental */}
+- Basic blocks: These are the fundamental units in the control flow logic in a program. Control in a program flows through a graph of basic blocks connected through terminators that move control from one block to another. In a more abstract way, basic blocks and terminators in LLVM represent a [_control-flow graph_](https://en.wikipedia.org/wiki/Control-flow_graph).
 
-// **_this page is a work-in-progress_**
+### Handling data with registers
+
+LLVM IR is powerful because it's a general representation of logic and its syntax and structure looks very similar to assembly code - but it has high-level abstractions that make working with memory and control-flow easier.
+
+A refresher on how a CPU works:
+
+<Image alt="cpu basics" src={cpuBasics} height={300} />
+
+_By User:Lambtron - File:ABasicComputer.gif, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/Special:Redirect/page/123099855_
+
+Virtual registers in LLVM IR represent values and follow [_static single assignment form_](https://mcyoung.xyz/2025/10/21/ssa-1/#what-is-ssa), meaning a register once assigned a value can never be reassigned another. Memory is _mutable_ but registers are not. This way, dataflow in LLVM IR is explicit which enables a bunch of optimisations and makes writing to LLVM IR easier for language frontends.
+
+Additionally, LLVM IR has _infinite_ registers. LLVM maps these infinite registers to the limited number of physical registers available on the target hardware - hence any computation that happens only with registers eventually stays primarily in physical processor registers.
+
+Whenever data has to live beyond just registers, e.g. when passing a function parameter, working with shared data in multiple basic blocks, etc., you'd want to store it in memory. We will use the program _stack_ to store such values in memory. To do this, LLVM has 3 very commonly used instructions: `alloca`, `store`, `load`.
+
+### The `alloca`, `load`, `store` pattern
+
+In LLVM IR, you always access and work with memory using the `load` and `store` instructions.
+
+```llvm title=example.ll
+%b = load i32, i32* %a    ; %a has a memory address, load value into %b
+store i32 0, i32* %a      ; store 0 at %a address
+```
+
+- `<target-register> = load <value-type>, <source-pointer-type> <source-register>`
+- `store <value-type> <value>, <target-pointer-type> <target-register>`
+
+Read more about it here: [7.3. Memory in LLVM](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl07.html#memory-in-llvm)
+
+The `alloca` instruction is a way to allocate memory on the stack of the program.
+
+```llvm title=alloca.ll
+%a = alloca i32   ; %a's type is i32*
+```
+
+We'll use these three instructions often to do this:
+
+1. Allocate memory for a variable (register) on the stack using `alloca`
+2. Either store value to initialise it, or pass it around the program
+3. Load the value in the register using `load`
+4. Update the value again using `store`
+
+E.g., this is how statements in Gom would look like in LLVM IR:
+
+```txt
+/* Gom */
+let a = 1, b = 0;
+// later
+b = a + 1;
+
+/**********************/
+
+/* LLVM IR */
+%a = alloca i32
+store i32 1, i32* %a
+%b = alloca i32
+store i32 0, i32* %b
+// later
+%tmp = load i32, i32* %a
+%tmp2 = add i32 %tmp, 1
+store i32 0, i32* %b
+```
+
+### Common instructions cheatsheet
